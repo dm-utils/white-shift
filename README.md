@@ -28,3 +28,15 @@ godot --headless --path . -s res://tools/build_puzzles.gd -- --from=2027-01-16 -
 - `ui/` the screen, drawn with `_draw`, no art files.
 
 Debug screenshot (nothing saved): `godot --path . -- --shot=out.png --date=2026-11-17 --level=2 --keys=DL`
+
+## iOS
+
+TestFlight builds come from the separate `ios-release` repository (`apps/white-shift`): Godot exports the Xcode project
+on Linux, a Mac archives, signs and uploads it. The preset is `iOS` in `export_presets.cfg`; bundle id
+`nl.steefbeest.whiteshift`.
+
+Regenerate the app icons after a change to `icon.svg`:
+
+```bash
+godot --headless --path . -s res://tools/ios_icons.gd
+```
