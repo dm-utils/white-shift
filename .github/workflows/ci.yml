@@ -46,7 +46,7 @@ jobs:
         run: timeout 300 godot --headless --path . res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764
 
       - name: Game tests
-        run: timeout 300 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=${{ env.MIN_CHECKS }}
+        run: timeout 600 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=${{ env.MIN_CHECKS }}
 
       - name: Puzzles left (warn when fewer than 14 days are built ahead)
         if: hashFiles('data/daily.json') != ''

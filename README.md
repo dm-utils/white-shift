@@ -16,7 +16,7 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 
 ```bash
 godot --headless --path . --import                        # once after a fresh clone
-timeout 300 godot --headless --path . res://tests/run_tests.tscn
+timeout 600 godot --headless --path . res://tests/run_tests.tscn
 godot --headless --path . -s res://tools/measure.gd -- --days=30          # generator statistics per level
 godot --headless --path . -s res://tools/build_puzzles.gd -- --from=2027-07-01 --days=30 --out=build/daily.json
 ```
