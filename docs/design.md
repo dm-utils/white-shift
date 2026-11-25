@@ -173,8 +173,8 @@ itself never searches. See ADR 0001. (Medians measured after the switch to `Whit
 
 ### 5.2 Files and format
 
-- `data/daily.json`: daily puzzles by date. Currently 60 days, 2026-11-17 to 2027-01-15, all built with the former
-  `RandomNumberGenerator` generator.
+- `data/daily.json`: daily puzzles by date. Currently 226 days, 2026-11-17 to 2027-06-30: the first 60 (to 2027-01-15) were built with
+  the former `RandomNumberGenerator` generator, the rest with the `WhiteRng` generator.
 - `data/practice.json`: practice sets keyed `"0"`, `"1"`, ...; currently 45 sets, built with the former generator.
   The game picks a set by its position in the file (keys are stored sorted as text), not by the numeric key.
 - Days and sets added from now on are built with the `WhiteRng` generator and merged (section 5.3). The file does not
