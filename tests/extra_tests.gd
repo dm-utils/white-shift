@@ -277,9 +277,9 @@ func test_share_line_edges() -> void:
 
 
 func test_puzzle_api() -> void:
-	check.call(ShiftPuzzles.has_day("2026-11-17") and ShiftPuzzles.has_day("2027-01-15"), "first and last day exist")
-	check.call(not ShiftPuzzles.has_day("2027-01-16") and not ShiftPuzzles.has_day("2026-11-16") and not ShiftPuzzles.has_day(""), "days outside the range do not")
-	check.call(ShiftPuzzles.day("2027-01-16").is_empty() and ShiftPuzzles.day("garbage").is_empty(), "no puzzle: empty list")
+	check.call(ShiftPuzzles.has_day("2026-11-17") and ShiftPuzzles.has_day("2027-06-30"), "first and last day exist")
+	check.call(not ShiftPuzzles.has_day("2027-07-01") and not ShiftPuzzles.has_day("2026-11-16") and not ShiftPuzzles.has_day(""), "days outside the range do not")
+	check.call(ShiftPuzzles.day("2027-07-01").is_empty() and ShiftPuzzles.day("garbage").is_empty(), "no puzzle: empty list")
 	check.call(ShiftPuzzles.day("2026-11-17").size() == 3, "three puzzles per day")
 	var n := ShiftPuzzles.practice_count()
 	check.call(n > 0, "practice pool is not empty")
@@ -293,7 +293,7 @@ func test_puzzle_api() -> void:
 	for k in keys.size():
 		if keys[k] != Time.get_date_string_from_unix_time(t + k * 86400):
 			contiguous = false
-	check.call(contiguous and keys.size() == 60, "daily.json: 60 consecutive dates from 2026-11-17")
+	check.call(contiguous and keys.size() == 226, "daily.json: 226 consecutive dates from 2026-11-17")
 
 
 func test_shipped_data() -> void:
@@ -393,7 +393,7 @@ func test_ui_progress(node: Node) -> void:
 	# no puzzle for the day: message and hidden buttons, no crash
 	var m3: Control = scene.instantiate()
 	node.add_child(m3)
-	m3.date = "2027-02-01"
+	m3.date = "2027-07-01"
 	m3._open_day()
 	check.call(m3.puzzles.is_empty() and m3.message.text == Strings.t("no_puzzle") and not m3.undo_btn.visible, "ui: no puzzle for the day shows the notice")
 	m3._on_swipe(ShiftBoard.Dir.RIGHT)

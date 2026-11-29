@@ -173,8 +173,8 @@ itself never searches. See ADR 0001. (Medians measured after the switch to `Whit
 
 ### 5.2 Files and format
 
-- `data/daily.json`: daily puzzles by date. Currently 60 days, 2026-11-17 to 2027-01-15, all built with the former
-  `RandomNumberGenerator` generator.
+- `data/daily.json`: daily puzzles by date. Currently 226 days, 2026-11-17 to 2027-06-30: the first 60 (to 2027-01-15) were built with
+  the former `RandomNumberGenerator` generator, the rest with the `WhiteRng` generator.
 - `data/practice.json`: practice sets keyed `"0"`, `"1"`, ...; currently 45 sets, built with the former generator.
   The game picks a set by its position in the file (keys are stored sorted as text), not by the numeric key.
 - Days and sets added from now on are built with the `WhiteRng` generator and merged (section 5.3). The file does not
@@ -358,8 +358,8 @@ Implementation on White Kit (kit design 5.12, kit ADR 0004):
   2. kit pin check: `addons/white_kit` must be exactly the commit of tag `v<VERSION>` of the kit; the version is
      written to the run summary;
   3. Godot 4.7.2 through the kit's composite action `addons/white_kit/ci/setup-godot` (SHA-512 verified, cached);
-  4. `--import`; kit tests (`res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=522`); game tests
-     (`res://tests/run_tests.tscn -- --min-checks=192`, the `MIN_CHECKS` variable);
+  4. `--import`; kit tests (`res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764`); game tests
+     (`res://tests/run_tests.tscn -- --min-checks=225`, the `MIN_CHECKS` variable);
   5. report remaining daily puzzle days (warning below 14);
   6. export the Web build (release) as an artifact.
 - The export preset excludes `tests/*`, `tools/*`, `addons/white_kit/tests/*` and `addons/white_kit/tools/*`, so no
@@ -451,7 +451,7 @@ White Shift is built on White Kit, the shared base of the White daily puzzle gam
 - The wrappers `ShiftDaily`, `ShiftPuzzles`, `ShiftAttempt` and `Strings` stay because the tests call them by these
   names. Removing them is a separate task together with a test update.
 - Updating the kit follows the kit's procedure (kit design section 8): check out the new tag in the submodule, run
-  kit and game tests, commit `chore: update White Kit to v<new>`. A kit update must keep the 192 game checks green and
+  kit and game tests, commit `chore: update White Kit to v<new>`. A kit update must keep the 225 game checks green and
   the screenshots of the kit's migration acceptance pixel-identical, unless the kit's changelog announces a visible
   change.
 - Planned kit 0.2.0 (practice-only hook for White Tally, test runner counting script errors) needs no code change in

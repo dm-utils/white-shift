@@ -22,6 +22,14 @@ func _texts() -> Dictionary:
 	return Strings.TEXT
 
 
+func _max_content_width() -> int:
+	return 720
+
+
+func _use_safe_area() -> bool:
+	return true
+
+
 func _load_day(d: String) -> Array:
 	return ShiftPuzzles.day(d)
 
