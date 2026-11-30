@@ -2,7 +2,7 @@
 .godot/
 *.translation
 export_credentials.cfg
-android/build/
+/android/
 
 # Build output
 build/
