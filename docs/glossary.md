@@ -9,7 +9,7 @@ Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names i
 | Attempt (`ShiftAttempt`) | One player's go at one puzzle: current state, undo history, swipe count, time and record. Extends White Kit's `WhiteAttempt` in every-move count mode. |
 | Bar | A horizontal bar or a vertical bar. Moves only along its own axis. |
 | Best route | The stored shortest solution (`path`), shown as an animation after solving. Prototype aid. |
-| Block (`BLOCK`) | A grey 1x1 piece that moves in all four directions. Cannot use the exit. |
+| Block (`BLOCK`) | A 1x1 piece (raft with a crate) that moves in all four directions. Cannot use the exit. |
 | Board (`ShiftBoard`) | Size, exit, pins, pieces and start state of one puzzle, plus the rules (swipe). Implements White Kit's rules interface (`WhiteRules`). |
 | Daily set | The three puzzles (easy, medium, hard) of one Dutch calendar day, the same for everyone. |
 | Dutch calendar day | The date in the Netherlands (CET/CEST); decides which daily set is current. |
