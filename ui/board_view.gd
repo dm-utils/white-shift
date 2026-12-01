@@ -59,6 +59,11 @@ static func simple_cargo(cell_px: float) -> bool:
 	return cell_px < SIMPLE_BELOW
 
 
+## Cargo choice for a cell of `cell` units; `scale` = viewport final transform (stretch + window) scale.
+static func plain_for(cell: float, scale: float) -> bool:
+	return simple_cargo(cell * scale)
+
+
 func _target(i: int) -> Vector2:
 	var p := Vector2(state[i * 2], state[i * 2 + 1])
 	if i == 0 and board.is_won(state):
@@ -275,7 +280,7 @@ func _draw_piece(i: int, o: Vector2, cell: float, alpha: float) -> void:
 	var kind := board.kinds[i]
 	var length := clampi(board.lens[i], 2, 3)
 	var pos := o + _shown[i] * cell
-	var plain := simple_cargo(cell * get_global_transform_with_canvas().get_scale().x)
+	var plain := plain_for(cell, get_viewport().get_final_transform().get_scale().x)
 	match kind:
 		ShiftBoard.Kind.HBAR:
 			var h := "piece_barge_plain%d" if plain else "piece_barge_h%d"
