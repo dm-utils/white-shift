@@ -139,6 +139,8 @@ func _extras_tests() -> void:
 			"lanterns: labels forced below 10 units spacing")
 	# simpler cargo (16.15 C)
 	_check.call(ShiftBoardView.simple_cargo(79.9) and not ShiftBoardView.simple_cargo(80.0), "cargo: simple below 80 px per cell")
+	# same cell in units, two window scales (stretch-aware)
+	_check.call(ShiftBoardView.plain_for(100.0, 0.5) and not ShiftBoardView.plain_for(100.0, 1.625), "cargo: choice follows final transform scale")
 	# hulls and raft (16.15 D)
 	var water: Color = Art.THEMES.harbour.colors.board
 	for name in ["piece_barge_h2", "piece_barge_h3", "piece_barge_v2", "piece_barge_v3", "piece_barge_plain2", "piece_barge_plain3"]:

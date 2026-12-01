@@ -381,7 +381,7 @@ design 16 and ADR 0010; one theme, `harbour`.
   `#FF7A59`, hanging 6 units lower. The labels show with the numbers option, or when the spacing drops below 10
   units. The level tabs carry one, two or three pennants (`Button.icon`).
 - Simpler cargo (16.15 C): `ShiftBoardView.simple_cargo(cell_px)` is true below 80 px per cell on screen
-  (`cell * get_global_transform_with_canvas().get_scale().x`); barges then use the `plain` textures (hull, deck, cabin,
+  (`cell * get_viewport().get_final_transform().get_scale().x`, so stretch and window scale count; `plain_for(cell, scale)`); barges then use the `plain` textures (hull, deck, cabin,
   bow rope). Measured: shot `day` 102 px (detailed), `small` 77 px (simple), `desktop` 106 px.
 - Boot colour (16.13): the theme key `boot` is `#24385C`, the top of the sky; `project.godot` (splash and clear
   colour), the iOS launch colour and the web head include equal it. The Android preset does not exist yet.
