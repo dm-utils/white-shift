@@ -5,21 +5,14 @@ extends SceneTree
 
 # 114, 128, 136, 192: options of the 4.7.2 preset that have no exact size otherwise
 const SIZES: Array[int] = [1024, 192, 180, 167, 152, 136, 128, 120, 114, 87, 80, 76, 60, 58, 40, 29, 20]
-const BG := Color("#1B1F26")
+const AppIcons := preload("res://addons/potion/tools/app_icons.gd")
 const DIR := "res://export/ios/icons"
 const BLANK := "res://export/ios/blank.png"
 const BLANK_SIZE := 64
 
 
 static func render(n: int) -> Image:
-	var svg := FileAccess.get_file_as_string("res://icon.svg")
-	var src := Image.new()
-	src.load_svg_from_string(svg, n / 128.0)
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	img.fill(BG)
-	img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i.ZERO)
-	img.convert(Image.FORMAT_RGB8)
-	return img
+	return AppIcons.render(FileAccess.get_file_as_string("res://icon.svg"), n)
 
 
 static func blank() -> Image:

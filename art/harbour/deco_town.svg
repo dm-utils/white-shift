@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="142" viewBox="0 0 424 142">
+  <g transform="scale(2) translate(-10 -597)">
+    <path d="M14 668v-30l12-12 12 12v30z" fill="#1B2B42"/>
+    <path d="M38 668v-40l11-10 11 10v40z" fill="#263A56"/>
+    <path d="M60 668v-27l14-12 14 12v27z" fill="#1B2B42"/>
+    <path d="M88 668v-36l10-10 10 10v36z" fill="#22344E"/>
+    <path d="M108 668v-25l13-11 13 11v25z" fill="#1B2B42"/>
+    <path d="M134 668v-48l6-14 6 14v48z" fill="#263A56"/>
+    <path d="M146 668v-29l12-10 12 10v29z" fill="#1B2B42"/>
+    <path d="M170 668v-38l11-10 11 10v38z" fill="#22344E"/>
+    <path d="M192 668v-24l14-11 14 11v24z" fill="#1B2B42"/>
+    <path d="M26 626l12 12v30h-6v-28zM49 618l11 10v40h-5v-38zM74 629l14 12v27h-6v-25zM181 620l11 10v38h-5v-36z" fill="#0F1B2C" opacity="0.6"/>
+    <g fill="#FFC867">
+      <rect x="20" y="646" width="3.5" height="5"/>
+      <rect x="44" y="636" width="3.5" height="5"/>
+      <rect x="44" y="650" width="3.5" height="5"/>
+      <rect x="68" y="648" width="3.5" height="5"/>
+      <rect x="94" y="640" width="3.5" height="5"/>
+      <rect x="118" y="650" width="3.5" height="5"/>
+      <rect x="138.5" y="630" width="3" height="5"/>
+      <rect x="154" y="648" width="3.5" height="5"/>
+      <rect x="176" y="638" width="3.5" height="5"/>
+      <rect x="176" y="652" width="3.5" height="5"/>
+      <rect x="202" y="652" width="3.5" height="5"/>
+    </g>
+  </g>
+</svg>

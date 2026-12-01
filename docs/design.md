@@ -303,17 +303,18 @@ kept by the kit's day screen.
 ## 9. User interface
 
 Godot 4.7.2, GL Compatibility renderer, portrait 720x1280 design size (stretch `canvas_items`, aspect `expand`).
-All drawing is code (`_draw`), no image assets. Look: abstract and flat; the white stone stands out; the allowed
-movement of every piece is visible on the piece.
+Look since #117: the harbour at dusk (design "Haven", art layer of White Kit design 16, details in 9.1). The board
+is a harbour basin seen from above; the white stone is the only white thing on it; the allowed movement of every
+piece is visible in its shape.
 
 | Element | Presentation |
 |---|---|
-| White stone | White with a soft glow. Leaves through the exit and fades out when solved. |
-| Block | Grey, small cross (moves every way). |
-| Horizontal bar | Blue, two grooves along its length. |
-| Vertical bar | Orange, two grooves along its length. |
-| Pin | Dark disc with a rim. |
-| Exit | Gap in the wall with a short bright mark just outside. |
+| White stone | White sailing boat. Leaves through the exit and fades out when solved. |
+| Block | Raft with a crate, wooden planks (moves every way). |
+| Horizontal bar | Cargo barge lying left to right, slate hull; bow and stern show it only sails along its length. |
+| Vertical bar | Cargo barge lying top to bottom, same slate hull. |
+| Pin | Mooring posts with a lantern, fixed in the bottom. |
+| Exit | Opening in the stone quay between two lights, with a path of light on the water. |
 
 - Pieces glide to their new cells at one shared speed (16 cells/s), so the player sees what stopped where.
 - Screen, top to bottom: title with mode button (Today/Practice) and language button (NL/EN); subtitle (daily
@@ -340,7 +341,7 @@ Implementation on White Kit (kit design 5.12, kit ADR 0004):
   language toggle, sharing and the debug screenshot mode. `ui/main.tscn` is unchanged.
 - `main.gd` implements only the hooks: `_game_id` (`"white-shift"`), `_game_title` (`"WHITE SHIFT"`), `_first_day`
   (`ShiftDaily.FIRST_DAY`), `_texts` (`Strings.TEXT`), `_load_day`, `_load_practice`, `_practice_count` (through
-  `ShiftPuzzles`), `_new_attempt` (`ShiftAttempt.new(puzzle.board)`, count mode ignored), `_make_view` (a `BoardView`
+  `ShiftPuzzles`), `_new_attempt` (`ShiftAttempt.new(puzzle.board)`, count mode ignored), `_make_view` (a `ShiftBoardView`
   whose `swiped` signal calls `_on_move`), `_view_show`, `_view_clear`, `_view_update`, `_extra_buttons` (the Best
   route button), `_hint_text` (`hint` plus `rule_more`), `_key_move` (arrow keys and WASD) and `_on_debug_extra`
   (`--best`). It keeps `best_btn`, `_show_best` and `_on_swipe_all_best`.
@@ -348,21 +349,76 @@ Implementation on White Kit (kit design 5.12, kit ADR 0004):
 - Texts: `Strings.TEXT` is registered with `WhiteText`; the counter key is `count` (was `swipes`). `Strings.t`,
   `Strings.lang`, `Strings.clock` and `Strings.share_line` remain as thin wrappers over `WhiteText` and `WhiteFormat`
   because the tests call them. White Shift defines no `count_final` and keeps the default `_play_message`.
-- Look: the colours, sizes and spacing come from `WhiteTheme` and `WhiteUi`; they are the values White Shift had.
+- Look: sizes and spacing come from `WhiteTheme` and `WhiteUi`; colours and button styles from the art layer (9.1).
+
+### 9.1 Art layer: Haven (#117)
+
+Chosen design: `graphics-2026-11-30-ronde2.html`, direction 1 Haven (design notes of the team). Built after White Kit
+design 16 and ADR 0010; one theme, `harbour`.
+
+- Helper `ui/art/`: `art.gd` (`Art`, theme table and palette, textures, button style; settings through
+  `WhiteSettings`, label style through `WhiteArt`; its own `style_button` stays because the pressed state has an accent
+  border), `backdrop.gd` (`ArtBackdrop`) and `lanterns.gd` (`ArtLanterns`). The screen uses the kit hooks
+  `_make_backdrop()` and `_style_screen()` (Potion 0.5.0). The options button (top row, after the language button)
+  opens `WhiteOptionsPanel` with one row, Cijfers/Numbers: there is one theme and no animation, so no theme or
+  motion row. `Art.motion` exists for the shared settings file only.
+- Assets `art/harbour/`: `piece_boat`, `piece_barge_h2`, `piece_barge_h3`, `piece_barge_v2`, `piece_barge_v3`,
+  `piece_raft`, `piece_mooring`, `frame_lamp`, `deco_town`, `deco_lighthouse`, `piece_barge_plain2`/`3` (barge without deck cargo), `pennants_1`..`3` (level tabs). `icon.svg` is
+  the design's icon: background layer (water, waves, beam, barge, raft, mooring, quay, lamps), the marker
+  `<!-- foreground -->`, foreground layer (wake and white sailboat). The iOS icons come from `tools/ios_icons.gd`
+  through Potion's `WhiteAppIcons`.
+- Board view: water, waves, the inner wall shadow, the path of light and the stone quay with front face, bollards
+  and the lamps at the opening are code. Pieces are textures drawn with a cast shadow and a side face made from
+  the same texture (16.4). The board margin is 0.8 cell across and 1.1 cell down (was 0.8) for the quay and its
+  face; input and the swipe rules are unchanged.
+- Backdrop: dusk sky with moon and stars; town, lighthouse with its beam, quay and water at the bottom. In portrait
+  a 96-unit spacer below the buttons keeps that strip free; in landscape the decor sits in the side gutters.
+- Hulls (#118, Steef): both barge orientations have the design's slate hull; the raft has wood planks (the design's
+  `#7A5A3C`, lightened to `#A28C76` for 3:1 on the water). Shape is the cue: bow and stern show the barge sails along
+  its length. The rule text names ship types, not colours (kit design 16.14).
+- Light string (16.15 B): in the info row, where the swipe and par labels were, `ArtLanterns` shows `max(par, swipes)`
+  lanterns: the first `min(swipes, par)` lit, the rest up to par unlit (outline), lanterns past par in the alarm colour
+  `#FF7A59`, hanging 6 units lower. The labels show with the numbers option, or when the spacing drops below 10
+  units. The level tabs carry one, two or three pennants (`Button.icon`).
+- Simpler cargo (16.15 C): `ShiftBoardView.simple_cargo(cell_px)` is true below 80 px per cell on screen
+  (`cell * get_global_transform_with_canvas().get_scale().x`); barges then use the `plain` textures (hull, deck, cabin,
+  bow rope). Measured: shot `day` 102 px (detailed), `small` 77 px (simple), `desktop` 106 px.
+- Boot colour (16.13): the theme key `boot` is `#24385C`, the top of the sky; `project.godot` (splash and clear
+  colour), the iOS launch colour and the web head include equal it. The Android preset does not exist yet.
+- Not built: reflections of the town in the water beyond a few light strokes, ambient animation.
+
+Contrast (WCAG 2.2; text 4.5:1, pieces 3:1):
+
+| Pair | Ratio |
+|---|---|
+| text `#F3F6FA` on sky `#14233A` | 14.6 |
+| dim `#8FA3BA` on sky `#14233A` (top of the sky `#24385C`) | 6.1 (4.5) |
+| button text `#F3F6FA` on button `#1C2E48` | 12.6 |
+| accent `#FFB84D` on button `#1C2E48` | 8.0 |
+| boat deck `#F2F5F8` on water `#16415A` | 9.9 |
+| barge deck `#7FA0B6` on water | 3.9 |
+| raft planks `#A28C76` on water | 3.4 |
+| lit lantern `#FFC867` on sky `#24385C` | 7.6 |
+| alarm lantern `#FF7A59` on sky `#24385C` | 4.6 |
+| unlit lantern outline `#8FA3BA` on sky `#24385C` | 4.5 |
+| crate `#CFA063` on water | 4.6 |
+| mooring rope `#E2D4B4` on water | 7.4 |
+
+The design's barge deck `#55768D` (2.3) and raft wood `#7A5A3C` were below 3:1 on the water; the barge deck is lighter here and the raft wood is lightened by 30 percent.
 
 ## 10. Build and deployment
 
 - CI (`.github/workflows/ci.yml`, from White Kit's `templates/ci.yml`) on pushes to `develop` and `main`, pull
   requests to `main` and manual runs:
   1. checkout with submodules;
-  2. kit pin check: `addons/white_kit` must be exactly the commit of tag `v<VERSION>` of the kit; the version is
+  2. kit pin check: `addons/potion` must be exactly the commit of tag `v<VERSION>` of the kit; the version is
      written to the run summary;
-  3. Godot 4.7.2 through the kit's composite action `addons/white_kit/ci/setup-godot` (SHA-512 verified, cached);
-  4. `--import`; kit tests (`res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764`); game tests
-     (`res://tests/run_tests.tscn -- --min-checks=225`, the `MIN_CHECKS` variable);
+  3. Godot 4.7.2 through the kit's composite action `addons/potion/ci/setup-godot` (SHA-512 verified, cached);
+  4. `--import`; kit tests (`res://addons/potion/tests/run_kit_tests.tscn -- --min-checks=1167`); game tests
+     (`res://tests/run_tests.tscn -- --min-checks=327`, the `MIN_CHECKS` variable);
   5. report remaining daily puzzle days (warning below 14);
   6. export the Web build (release) as an artifact.
-- The export preset excludes `tests/*`, `tools/*`, `addons/white_kit/tests/*` and `addons/white_kit/tools/*`, so no
+- The export preset excludes `tests/*`, `tools/*`, `addons/potion/tests/*` and `addons/potion/tools/*`, so no
   test, fixture or tool code ships.
 - On `develop` (not on pull requests) the Web build is published to GitHub Pages, served at
   https://play.white-shift.steefbeest.nl (custom domain via a DNS record in the existing zone).
@@ -429,7 +485,7 @@ UI and deployment (manual or screenshot)
 ## 13. White Kit
 
 White Shift is built on White Kit, the shared base of the White daily puzzle games, included as a git submodule at
-`addons/white_kit` and pinned to a release tag (now `v0.1.0`). The kit's design is in its own repository
+`addons/potion` and pinned to a release tag (now `v0.1.0`). The kit's design is in its own repository
 (`docs/design.md` there); this section only records how White Shift uses it. Decision: ADR 0005.
 
 | White Shift code | Kit class it uses | What stays in White Shift |
@@ -442,7 +498,7 @@ White Shift is built on White Kit, the shared base of the White daily puzzle gam
 | `sim/solver.gd` (`ShiftSolver`) | - | Everything. |
 | `ui/main.gd` | `WhiteDayScreen` (extends), `WhiteUi`, `WhiteProgress` | Hooks, Best route animation. |
 | `ui/strings.gd` (`Strings`) | `WhiteText`, `WhiteFormat` | All texts (`TEXT`); thin wrapper functions. |
-| `ui/board_view.gd` (`BoardView`) | - | Everything. |
+| `ui/board_view.gd` (`ShiftBoardView`) | - | Everything. |
 | `tools/build_puzzles.gd` | `WhitePrecompute` (extends) | `_game_id`, `_generate`. |
 | `tools/measure.gd` | - | Everything. |
 | `tests/run_tests.gd` | `WhiteTestRunner` (extends) | All game tests. |
@@ -451,7 +507,7 @@ White Shift is built on White Kit, the shared base of the White daily puzzle gam
 - The wrappers `ShiftDaily`, `ShiftPuzzles`, `ShiftAttempt` and `Strings` stay because the tests call them by these
   names. Removing them is a separate task together with a test update.
 - Updating the kit follows the kit's procedure (kit design section 8): check out the new tag in the submodule, run
-  kit and game tests, commit `chore: update White Kit to v<new>`. A kit update must keep the 225 game checks green and
+  kit and game tests, commit `chore: update White Kit to v<new>`. A kit update must keep the 327 game checks green and
   the screenshots of the kit's migration acceptance pixel-identical, unless the kit's changelog announces a visible
   change.
 - Planned kit 0.2.0 (practice-only hook for White Tally, test runner counting script errors) needs no code change in
