@@ -71,7 +71,64 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = Strings.t("show_best"))
+	_art_setup()
 	return [best_btn]
+
+
+# --- art layer (kit design 16.2): backdrop behind the kit screen, restyled labels and buttons ----------------------
+
+const DECOR_PORTRAIT := 96.0 ## free strip below the buttons for town and lighthouse, base units
+const DECOR_LANDSCAPE := 130.0 ## landscape: decor in the side gutters, behind the button row
+
+var backdrop: ArtBackdrop
+var _decor_spacer: Control
+
+
+## Runs during the kit's build, after every label, the view and the four standard buttons exist.
+func _art_setup() -> void:
+	Art.init(_debug)
+	backdrop = ArtBackdrop.new()
+	add_child(backdrop)
+	move_child(backdrop, 1)
+	# the button row is already in the column; the spacer goes below it
+	_decor_spacer = Control.new()
+	_decor_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message.get_parent().add_child(_decor_spacer)
+	get_viewport().size_changed.connect(_art_layout)
+	mode_btn.item_rect_changed.connect(_art_layout)
+	_art_apply()
+	_art_layout.call_deferred()
+
+
+func _art_apply() -> void:
+	Art.style_label(title, "text")
+	for l in [subtitle, par_label, clock_label, message]:
+		Art.style_label(l, "dim")
+	Art.style_label(counter, "text")
+	for b in tabs + [mode_btn, lang_btn, undo_btn, restart_btn, share_btn, next_btn, best_btn]:
+		Art.style_button(b)
+	backdrop.queue_redraw()
+	view.queue_redraw()
+
+
+func _art_layout() -> void:
+	var vs := get_viewport_rect().size
+	var ins := _insets_for(vs)
+	var portrait := vs.y > vs.x * 1.2
+	_decor_spacer.custom_minimum_size.y = DECOR_PORTRAIT if portrait else 0.0
+	backdrop.beam = portrait
+	if portrait:
+		backdrop.strip = DECOR_PORTRAIT + WhiteTheme.SPACING + ins.bottom
+		backdrop.content = Rect2(ins.left, 0, vs.x - ins.left - ins.right, vs.y)
+	else:
+		backdrop.strip = DECOR_LANDSCAPE
+		backdrop.content = Rect2(Vector2.ZERO, vs)
+	backdrop.avoid.clear()
+	for l in [title, subtitle, counter, par_label, clock_label, message]:
+		backdrop.avoid.append(l.get_global_rect())
+	var m := mode_btn.get_global_rect()
+	backdrop.moon_at = Vector2(m.position.x - 76, m.get_center().y + 4) if m.size.x > 0 else Vector2(-1, -1)
+	backdrop.queue_redraw()
 
 
 func _hint_text() -> String:

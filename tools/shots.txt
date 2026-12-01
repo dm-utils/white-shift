@@ -1,0 +1,6 @@
+# Debug screenshots (White Kit design 14.5): addons/white_kit/tools/shots.sh run . tools/shots.txt build/shots
+day 720x1280 --practice --level=0
+mid-en 720x1280 --practice --level=1 --lang=en
+small 640x1136 --practice --level=2
+desktop 1280x720 --practice --level=1
+solved 720x1280 --practice --level=1 --best
