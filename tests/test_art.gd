@@ -60,34 +60,35 @@ func _theme_tests() -> void:
 
 func _settings_tests() -> void:
 	var first := Art.ids()[0]
-	var defaults := {"theme": first, "numbers": false}
-	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}]:
-		_check.call(ArtSettings.sanitize(bad) == defaults, "settings: %s gives the defaults" % str(bad))
-	var kept := ArtSettings.sanitize({"theme": first, "numbers": true, "k": 1})
+	var defaults := {"theme": first, "numbers": false, "motion": true}
+	var ids := Art.ids()
+	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}, {"motion": "x"}]:
+		_check.call(WhiteSettings.sanitize(bad, ids) == defaults, "settings: %s gives the defaults" % str(bad))
+	var kept := WhiteSettings.sanitize({"theme": first, "numbers": true, "k": 1}, ids)
 	_check.call(kept.theme == first and kept.numbers == true and kept.k == 1, "settings: theme, numbers and unknown key kept")
 	DirAccess.remove_absolute(TEST_PATH)
-	_check.call(ArtSettings.read(TEST_PATH) == defaults, "settings: missing file gives the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_PATH) == defaults, "settings: missing file gives the defaults")
 	var f := FileAccess.open(TEST_PATH, FileAccess.WRITE)
 	f.store_string("{not json")
 	f.close()
-	_check.call(ArtSettings.read(TEST_PATH) == defaults, "settings: damaged file gives the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_PATH) == defaults, "settings: damaged file gives the defaults")
 	DirAccess.remove_absolute(TEST_PATH)
-	_check.call(ArtSettings.write({"theme": first, "numbers": true, "k": 1}, TEST_PATH), "settings: write")
-	var back := ArtSettings.read(TEST_PATH)
+	_check.call(WhiteSettings.write({"theme": first, "numbers": true, "k": 1}, ids, TEST_PATH), "settings: write")
+	var back := WhiteSettings.read(ids, TEST_PATH)
 	_check.call(back.theme == first and back.numbers == true and back.get("k") == 1, "settings: write and read round-trip")
 	DirAccess.remove_absolute(TEST_PATH)
 
 
 func _init_tests() -> void:
-	var had := FileAccess.file_exists(ArtSettings.PATH)
-	var before := FileAccess.get_file_as_string(ArtSettings.PATH) if had else ""
+	var had := FileAccess.file_exists(WhiteSettings.PATH)
+	var before := FileAccess.get_file_as_string(WhiteSettings.PATH) if had else ""
 	Art.init({"theme": "harbour", "shot": "x"})
 	_check.call(Art.theme == "harbour" and Art.still, "art: init with --theme under --shot")
 	Art.init({"theme": "nope", "shot": "x", "numbers": "1"})
 	_check.call(Art.theme == Art.ids()[0] and Art.numbers, "art: unknown theme gives the default, --numbers sets it")
 	Art.set_theme("harbour")
-	var after := FileAccess.get_file_as_string(ArtSettings.PATH) if FileAccess.file_exists(ArtSettings.PATH) else ""
-	_check.call(FileAccess.file_exists(ArtSettings.PATH) == had and after == before, "art: --shot neither reads nor writes the file")
+	var after := FileAccess.get_file_as_string(WhiteSettings.PATH) if FileAccess.file_exists(WhiteSettings.PATH) else ""
+	_check.call(FileAccess.file_exists(WhiteSettings.PATH) == had and after == before, "art: --shot neither reads nor writes the file")
 	_check.call(Art.color("nope") == Color.MAGENTA, "art: missing colour is magenta")
 	Art.init({"shot": "x"})
 

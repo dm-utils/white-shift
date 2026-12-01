@@ -7,7 +7,7 @@ How code, tests, data and branches are handled in this repository. The design is
 - Godot 4.7.2, GDScript only, pinned in `project.godot` and, through White Kit's `ci/setup-godot` action, in CI. Use
   the same version on every machine.
 - Renderer: GL Compatibility (works on the web and on older phones).
-- White Kit is a git submodule at `addons/white_kit`, pinned to a release tag. Clone with `--recurse-submodules`, or
+- White Kit is a git submodule at `addons/potion`, pinned to a release tag. Clone with `--recurse-submodules`, or
   run `git submodule update --init` after a plain clone.
 
 | Folder | Content |
@@ -17,7 +17,7 @@ How code, tests, data and branches are handled in this repository. The design is
 | `tools/` | Headless scripts (`extends SceneTree`) for generating and measuring puzzles. |
 | `data/` | Precomputed puzzles shipped with the game (`daily.json`, `practice.json`). |
 | `tests/` | Headless test runner and tests. |
-| `addons/white_kit/` | White Kit (submodule). Never edited here; changes go to the kit repository and arrive as a new tag. |
+| `addons/potion/` | White Kit (submodule). Never edited here; changes go to the kit repository and arrive as a new tag. |
 | `build/` | Local output (exports, generated puzzle files). Ignored by git. |
 
 - Godot's `.uid` files are committed next to their scripts. After adding or renaming a script, import once so the
@@ -33,7 +33,7 @@ How code, tests, data and branches are handled in this repository. The design is
 - Classes in `sim/` have a `class_name` with the prefix `Shift` (`ShiftBoard`, `ShiftSolver`, `ShiftGenerator`,
   `ShiftDaily`, `ShiftAttempt`, `ShiftPuzzles`). They extend `RefCounted` or a White Kit base class (`ShiftBoard`
   extends `WhiteRules`, `ShiftAttempt` extends `WhiteAttempt`) and mostly expose static functions.
-  The two existing UI classes (`BoardView`, `Strings`) predate this rule; new global classes use the prefix. The
+  The existing UI class `Strings` predates this rule (`BoardView` became `ShiftBoardView` with Potion 0.5.0, whose tests declare an inner class `BoardView`); new global classes use the prefix. The
   prefix `White` is reserved for White Kit.
 - Shared functionality comes from White Kit; do not reimplement in White Shift what the kit provides (day, seed,
   random numbers, puzzle loading, attempt, progress file, text lookup, formatting, screen flow, test runner, precompute
@@ -74,7 +74,7 @@ How code, tests, data and branches are handled in this repository. The design is
 
 ```bash
 godot --headless --path . --import
-timeout 300 godot --headless --path . res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764
+timeout 300 godot --headless --path . res://addons/potion/tests/run_kit_tests.tscn -- --min-checks=1167
 timeout 600 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=285
 ```
 
@@ -117,11 +117,11 @@ godot --headless --path . -s res://tools/build_puzzles.gd -- --merge=build/pract
 ## White Kit updates
 
 - Update only to a released tag:
-  `git -C addons/white_kit fetch --tags && git -C addons/white_kit checkout v<new>`, then import, run kit and game
+  `git -C addons/potion fetch --tags && git -C addons/potion checkout v<new>`, then import, run kit and game
   tests, compare screenshots, and commit `chore: update White Kit to v<new>` (the gitlink change only, plus any
   adaptation the kit's changelog asks for).
 - CI rejects a submodule commit that is not exactly the tag named in the kit's `VERSION`.
-- Never commit changes inside `addons/white_kit`; if the submodule shows as modified after an import, report it as a
+- Never commit changes inside `addons/potion`; if the submodule shows as modified after an import, report it as a
   kit issue.
 
 ## Git and CI

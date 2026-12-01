@@ -1,7 +1,7 @@
 class_name Art
 extends RefCounted
 ## Art layer of White Shift (kit design 16.8): theme table, active theme, textures, depth and button styles.
-## Static only; the same interface moves into White Kit later as WhiteArt.
+## Static only; settings through WhiteSettings, label and (later) shared drawing through WhiteArt.
 
 const THEMES := { # first key is the default
 	"harbour": {"name": {"nl": "Haven", "en": "Harbour"},
@@ -24,16 +24,18 @@ const THEMES := { # first key is the default
 
 static var theme := "" ## active theme id; "" until init
 static var numbers := false ## numbers option; Shift shows no counts, kept for the shared settings file
+static var motion := true ## motion option (16.15); Shift has no ambient animation, kept for the shared settings file
 static var still := false ## true under --shot: no ambient animation
 static var _cache := {}
 
 
-## Settings file (unless debug.shot), then --theme and --numbers.
+## Settings file (unless debug.shot), then --theme, --numbers and --no-motion.
 static func init(debug: Dictionary) -> void:
 	still = debug.has("shot")
-	var s := ArtSettings.sanitize(null) if still else ArtSettings.read()
+	var s := WhiteSettings.defaults(ids()) if still else WhiteSettings.read(ids())
 	theme = s.theme
 	numbers = s.numbers
+	motion = s.motion and not debug.has("no-motion")
 	if debug.has("theme"):
 		theme = str(debug.theme) if str(debug.theme) in ids() else ids()[0]
 	if debug.has("numbers"):
@@ -77,14 +79,22 @@ static func set_theme(id: String) -> void:
 	if not id in ids():
 		return
 	theme = id
-	if not still:
-		ArtSettings.write({"theme": theme, "numbers": numbers})
+	_save()
 
 
 static func set_numbers(on: bool) -> void:
 	numbers = on
+	_save()
+
+
+static func set_motion(on: bool) -> void:
+	motion = on
+	_save()
+
+
+static func _save() -> void:
 	if not still:
-		ArtSettings.write({"theme": theme, "numbers": numbers})
+		WhiteSettings.write({"theme": theme, "numbers": numbers, "motion": motion}, ids())
 
 
 ## Shadow and side face of a rounded piece in rect (16.4); returns the top-face rect to draw on.
@@ -136,4 +146,4 @@ static func style_button(b: Button) -> void:
 
 
 static func style_label(l: Label, key: String) -> void:
-	l.add_theme_color_override("font_color", color(key))
+	WhiteArt.style_label(l, _active().colors, key)

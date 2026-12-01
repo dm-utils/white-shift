@@ -1,4 +1,4 @@
-class_name BoardView
+class_name ShiftBoardView
 extends Control
 ## Draws the board as a harbour basin seen from above (art layer, kit design 16): water, stone quay with the opening
 ## between two lights, barges that only sail along their length, rafts, mooring posts and the white boat.

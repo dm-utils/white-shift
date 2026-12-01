@@ -341,7 +341,7 @@ Implementation on White Kit (kit design 5.12, kit ADR 0004):
   language toggle, sharing and the debug screenshot mode. `ui/main.tscn` is unchanged.
 - `main.gd` implements only the hooks: `_game_id` (`"white-shift"`), `_game_title` (`"WHITE SHIFT"`), `_first_day`
   (`ShiftDaily.FIRST_DAY`), `_texts` (`Strings.TEXT`), `_load_day`, `_load_practice`, `_practice_count` (through
-  `ShiftPuzzles`), `_new_attempt` (`ShiftAttempt.new(puzzle.board)`, count mode ignored), `_make_view` (a `BoardView`
+  `ShiftPuzzles`), `_new_attempt` (`ShiftAttempt.new(puzzle.board)`, count mode ignored), `_make_view` (a `ShiftBoardView`
   whose `swiped` signal calls `_on_move`), `_view_show`, `_view_clear`, `_view_update`, `_extra_buttons` (the Best
   route button), `_hint_text` (`hint` plus `rule_more`), `_key_move` (arrow keys and WASD) and `_on_debug_extra`
   (`--best`). It keeps `best_btn`, `_show_best` and `_on_swipe_all_best`.
@@ -398,14 +398,14 @@ The design's barge deck `#55768D` (2.3) and raft wood `#7A5A3C` were below 3:1 o
 - CI (`.github/workflows/ci.yml`, from White Kit's `templates/ci.yml`) on pushes to `develop` and `main`, pull
   requests to `main` and manual runs:
   1. checkout with submodules;
-  2. kit pin check: `addons/white_kit` must be exactly the commit of tag `v<VERSION>` of the kit; the version is
+  2. kit pin check: `addons/potion` must be exactly the commit of tag `v<VERSION>` of the kit; the version is
      written to the run summary;
-  3. Godot 4.7.2 through the kit's composite action `addons/white_kit/ci/setup-godot` (SHA-512 verified, cached);
-  4. `--import`; kit tests (`res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764`); game tests
+  3. Godot 4.7.2 through the kit's composite action `addons/potion/ci/setup-godot` (SHA-512 verified, cached);
+  4. `--import`; kit tests (`res://addons/potion/tests/run_kit_tests.tscn -- --min-checks=1167`); game tests
      (`res://tests/run_tests.tscn -- --min-checks=285`, the `MIN_CHECKS` variable);
   5. report remaining daily puzzle days (warning below 14);
   6. export the Web build (release) as an artifact.
-- The export preset excludes `tests/*`, `tools/*`, `addons/white_kit/tests/*` and `addons/white_kit/tools/*`, so no
+- The export preset excludes `tests/*`, `tools/*`, `addons/potion/tests/*` and `addons/potion/tools/*`, so no
   test, fixture or tool code ships.
 - On `develop` (not on pull requests) the Web build is published to GitHub Pages, served at
   https://play.white-shift.steefbeest.nl (custom domain via a DNS record in the existing zone).
@@ -472,7 +472,7 @@ UI and deployment (manual or screenshot)
 ## 13. White Kit
 
 White Shift is built on White Kit, the shared base of the White daily puzzle games, included as a git submodule at
-`addons/white_kit` and pinned to a release tag (now `v0.1.0`). The kit's design is in its own repository
+`addons/potion` and pinned to a release tag (now `v0.1.0`). The kit's design is in its own repository
 (`docs/design.md` there); this section only records how White Shift uses it. Decision: ADR 0005.
 
 | White Shift code | Kit class it uses | What stays in White Shift |
@@ -485,7 +485,7 @@ White Shift is built on White Kit, the shared base of the White daily puzzle gam
 | `sim/solver.gd` (`ShiftSolver`) | - | Everything. |
 | `ui/main.gd` | `WhiteDayScreen` (extends), `WhiteUi`, `WhiteProgress` | Hooks, Best route animation. |
 | `ui/strings.gd` (`Strings`) | `WhiteText`, `WhiteFormat` | All texts (`TEXT`); thin wrapper functions. |
-| `ui/board_view.gd` (`BoardView`) | - | Everything. |
+| `ui/board_view.gd` (`ShiftBoardView`) | - | Everything. |
 | `tools/build_puzzles.gd` | `WhitePrecompute` (extends) | `_game_id`, `_generate`. |
 | `tools/measure.gd` | - | Everything. |
 | `tests/run_tests.gd` | `WhiteTestRunner` (extends) | All game tests. |

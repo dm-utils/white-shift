@@ -11,7 +11,7 @@ Play: https://play.white-shift.steefbeest.nl
 
 ## Development
 
-Godot 4.7.2 (GDScript). The shared base is White Kit, a git submodule at `addons/white_kit` pinned to a release tag.
+Godot 4.7.2 (GDScript). The shared base is White Kit, a git submodule at `addons/potion` pinned to a release tag.
 Clone with `git clone --recurse-submodules`, or run `git submodule update --init` after a plain clone.
 
 ```bash
