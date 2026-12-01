@@ -2,6 +2,7 @@ extends RefCounted
 ## Art layer (kit design 16.9): assets, SVG cleaning rules, theme table, settings file, backdrop in the screen.
 
 const FORBIDDEN := ["<filter", "filter=", "<use", "href=", "<text", "<style", "class=", "<image"]
+const AppIcons := preload("res://addons/potion/tools/app_icons.gd")
 const TEST_PATH := "user://white_shift_test_settings.json"
 
 var _check: Callable
@@ -43,8 +44,20 @@ func _svg_tests() -> void:
 			if text.contains(token):
 				bad.append(token)
 		_check.call(bad.is_empty(), "art: %s keeps the cleaning rules %s" % [path, bad])
-	for path in ["res://icon.svg", "res://art/harbour/icon_candidate.svg"]:
-		_check.call(FileAccess.get_file_as_string(path).contains('viewBox="0 0 128 128"'), "art: %s is 128 by 128" % path)
+	var icon := FileAccess.get_file_as_string("res://icon.svg")
+	_check.call(icon.contains('viewBox="0 0 128 128"'), "art: icon.svg is 128 by 128")
+	_check.call(not FileAccess.file_exists("res://art/harbour/icon_candidate.svg"), "art: no icon candidate left")
+	var layers: Dictionary = AppIcons.layers(icon)
+	_check.call(icon.count(AppIcons.MARKER) == 1 and not layers.is_empty(), "art: icon.svg has the foreground marker once")
+	_check.call(AppIcons.opaque(layers.get("background", ""), 128), "art: icon background layer is opaque at 128")
+	var fg := Image.new()
+	fg.load_svg_from_string(layers.get("foreground", ""), 1.0)
+	fg.convert(Image.FORMAT_RGBA8)
+	var data := fg.get_data()
+	var clear := false
+	for i in range(3, data.size(), 4):
+		clear = clear or data[i] == 0
+	_check.call(not fg.is_empty() and clear, "art: icon foreground layer renders with transparent pixels")
 
 
 func _theme_tests() -> void:
