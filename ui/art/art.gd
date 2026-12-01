@@ -17,8 +17,9 @@ const THEMES := { # first key is the default
 			"text": Color("F3F6FA"), "dim": Color("8FA3BA"), "accent": Color("FFB84D"),
 			"button": Color("1C2E48"), "button_pressed": Color("263C5C"), "button_text": Color("F3F6FA"),
 			"button_border": Color("2D4464"), "button_side": Color("0E1826"),
-			"badge": Color("1B2838"), "badge_text": Color("FFFFFF")},
-		"assets": ["piece_boat", "piece_barge_h2", "piece_barge_h3", "piece_barge_v2", "piece_barge_v3",
+			"badge": Color("1B2838"), "badge_text": Color("FFFFFF"), "panel": Color("1B2A40"),
+			"lantern": Color("FFC867"), "lantern_off": Color("14233A"), "alarm": Color("FF7A59")},
+		"assets": ["pennants_1", "pennants_2", "pennants_3", "piece_boat", "piece_barge_h2", "piece_barge_h3", "piece_barge_v2", "piece_barge_v3", "piece_barge_plain2", "piece_barge_plain3",
 			"piece_raft", "piece_mooring", "frame_lamp", "deco_town", "deco_lighthouse"]},
 }
 
@@ -85,6 +86,10 @@ static func set_theme(id: String) -> void:
 static func set_numbers(on: bool) -> void:
 	numbers = on
 	_save()
+
+
+static func colors() -> Dictionary:
+	return _active().colors
 
 
 static func set_motion(on: bool) -> void:

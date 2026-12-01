@@ -4,6 +4,8 @@ extends WhiteDayScreen
 ## Debug (screenshots, nothing saved): -- --shot=<png> [--date=YYYY-MM-DD] [--practice] [--level=N] [--keys=DRzr] [--lang=en] [--best]
 
 var best_btn: Button
+var options_btn: Button
+var lanterns: ArtLanterns
 
 
 func _game_id() -> String:
@@ -70,7 +72,7 @@ func _view_update(a: WhiteAttempt) -> void:
 
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
-	refreshed.connect(func() -> void: best_btn.text = Strings.t("show_best"))
+	refreshed.connect(_on_refreshed)
 	_art_setup()
 	return [best_btn]
 
@@ -79,6 +81,7 @@ func _extra_buttons() -> Array[Button]:
 
 const DECOR_PORTRAIT := 96.0 ## free strip below the buttons for town and lighthouse, base units
 const DECOR_LANDSCAPE := 130.0 ## landscape: decor in the side gutters, behind the button row
+const PENNANT_WIDTH := 64 ## px of the level pennants on the tabs
 
 var _decor_spacer: Control
 
@@ -91,6 +94,15 @@ func _make_backdrop() -> Control:
 
 ## Runs during the kit's build, after every label, the view and the four standard buttons exist.
 func _art_setup() -> void:
+	options_btn = WhiteUi.button("", _open_options)
+	lang_btn.get_parent().add_child(options_btn)
+	# light string where the swipe and par labels are; they show with the numbers option
+	lanterns = ArtLanterns.new()
+	lanterns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lanterns.size_flags_stretch_ratio = 2.0
+	counter.get_parent().add_child(lanterns)
+	counter.get_parent().move_child(lanterns, 0)
+	lanterns.resized.connect(_sync_info)
 	# the button row is already in the column; the spacer goes below it
 	_decor_spacer = Control.new()
 	_decor_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,9 +118,48 @@ func _style_screen() -> void:
 	for l in [subtitle, par_label, clock_label, message]:
 		Art.style_label(l, "dim")
 	Art.style_label(counter, "text")
-	for b in tabs + [mode_btn, lang_btn, undo_btn, restart_btn, share_btn, next_btn, best_btn]:
+	for b in tabs + [mode_btn, lang_btn, options_btn, undo_btn, restart_btn, share_btn, next_btn, best_btn]:
 		Art.style_button(b)
+	for i in tabs.size():
+		tabs[i].icon = Art.tex("pennants_%d" % (i + 1))
+		tabs[i].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tabs[i].add_theme_constant_override("icon_max_width", PENNANT_WIDTH)
+	_sync_info()
 	backdrop.queue_redraw()
+
+
+func _on_refreshed() -> void:
+	best_btn.text = Strings.t("show_best")
+	options_btn.text = WhiteText.t("options")
+	if puzzles.is_empty():
+		lanterns.set_counts(0, 0)
+	else:
+		lanterns.set_counts(attempts[level].count(), int(puzzles[level].par))
+	_sync_info()
+
+
+## Labels are the fallback of the light string: numbers option, or lanterns too close together.
+func _sync_info() -> void:
+	if lanterns == null:
+		return
+	var show := Art.numbers or lanterns.is_dense()
+	counter.visible = show
+	par_label.visible = show
+
+
+func _open_options() -> void:
+	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers}
+	var panel := WhiteOptionsPanel.open(self, state, Art.colors(), Art.theme_name)
+	panel.changed.connect(_on_option_changed)
+
+
+func _on_option_changed(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			Art.set_theme(str(value))
+		"numbers":
+			Art.set_numbers(bool(value))
+	restyle()
 
 
 func _art_layout() -> void:
@@ -125,7 +176,7 @@ func _art_layout() -> void:
 		bd.strip = DECOR_LANDSCAPE
 		bd.content = Rect2(Vector2.ZERO, vs)
 	bd.avoid.clear()
-	for l in [title, subtitle, counter, par_label, clock_label, message]:
+	for l in [title, subtitle, counter, par_label, clock_label, message, lanterns]:
 		bd.avoid.append(l.get_global_rect())
 	var m := mode_btn.get_global_rect()
 	bd.moon_at = Vector2(m.position.x - 76, m.get_center().y + 4) if m.size.x > 0 else Vector2(-1, -1)

@@ -15,7 +15,9 @@ func run(check: Callable, node: Node) -> void:
 	_theme_tests()
 	_settings_tests()
 	_init_tests()
+	_extras_tests()
 	await _screen_test(node)
+	await _options_test(node)
 
 
 func _asset_tests() -> void:
@@ -119,5 +121,66 @@ func _screen_test(node: Node) -> void:
 		var behind: bool = backdrop.get_index() < m.margin.get_index() and m.margin.is_ancestor_of(m.view)
 		_check.call(behind and backdrop.mouse_filter == Control.MOUSE_FILTER_IGNORE, "art: backdrop behind the board view, no input")
 	_check.call(m.view.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "art: board view filters with mipmaps")
+	m.queue_free()
+	await node.get_tree().process_frame
+
+
+func _extras_tests() -> void:
+	# light string: counts at 0, par and past par (16.15 B)
+	var l0 := ArtLanterns.layout(0, 5)
+	_check.call(l0 == {"count": 5, "lit": 0, "unlit": 5, "over": 0}, "lanterns: 0 swipes, par 5")
+	var lp := ArtLanterns.layout(5, 5)
+	_check.call(lp == {"count": 5, "lit": 5, "unlit": 0, "over": 0}, "lanterns: swipes at par")
+	var lo := ArtLanterns.layout(8, 5)
+	_check.call(lo == {"count": 8, "lit": 5, "unlit": 0, "over": 3}, "lanterns: swipes past par add alarm lanterns")
+	_check.call(ArtLanterns.layout(-2, -1).count == 0, "lanterns: negative counts give no lanterns")
+	_check.call(ArtLanterns.spacing(300.0, 5) == ArtLanterns.MAX_SPACING, "lanterns: spacing capped")
+	_check.call(not ArtLanterns.too_dense(300.0, 30) and ArtLanterns.too_dense(299.0, 30) and not ArtLanterns.too_dense(300.0, 0),
+			"lanterns: labels forced below 10 units spacing")
+	# simpler cargo (16.15 C)
+	_check.call(ShiftBoardView.simple_cargo(79.9) and not ShiftBoardView.simple_cargo(80.0), "cargo: simple below 80 px per cell")
+	# hulls and raft (16.15 D)
+	var water: Color = Art.THEMES.harbour.colors.board
+	for name in ["piece_barge_h2", "piece_barge_h3", "piece_barge_v2", "piece_barge_v3", "piece_barge_plain2", "piece_barge_plain3"]:
+		var text := FileAccess.get_file_as_string("res://art/harbour/%s.svg" % name)
+		_check.call(text.contains("#7192A8") and text.contains("#7FA0B6") and not text.contains("#D08A35"),
+				"art: %s has the slate hull" % name)
+	var raft := FileAccess.get_file_as_string("res://art/harbour/piece_raft.svg")
+	_check.call(WhiteArt.contrast(Color("A28C76"), water) >= 3.0 and raft.contains('fill="#A28C76"'), "art: raft wood reaches 3:1 on the water")
+	for key in ["lantern", "alarm"]:
+		_check.call(WhiteArt.contrast(Art.THEMES.harbour.colors[key], Art.THEMES.harbour.colors.bg_top) >= 3.0, "art: %s lantern reaches 3:1 on the sky" % key)
+	_check.call(WhiteArt.contrast(Art.THEMES.harbour.colors.dim, Art.THEMES.harbour.colors.bg_top) >= 3.0, "art: unlit lantern outline reaches 3:1")
+	# rule texts name no piece colours (16.14)
+	var words := {"nl": ["blauw", "oranje", "amber", "grijs"], "en": ["blue", "orange", "amber", "grey", "gray"]}
+	for lang in words:
+		for key in ["hint", "rule_more"]:
+			var text: String = Strings.TEXT[lang][key].to_lower()
+			var bad: Array = words[lang].filter(func(w: String) -> bool: return text.contains(w))
+			_check.call(bad.is_empty(), "texts: %s %s names no colour %s" % [lang, key, bad])
+	_check.call(Strings.TEXT.nl.hint.contains("zeilboot") and Strings.TEXT.en.hint.contains("sailboat"), "texts: hint names the sailboat")
+
+
+func _options_test(node: Node) -> void:
+	Art.init({"shot": "x"})
+	var m: Control = load("res://ui/main.tscn").instantiate()
+	node.add_child(m)
+	await node.get_tree().process_frame
+	Art.still = true # no settings file in the tests
+	Art.numbers = false
+	m.restyle()
+	_check.call(not m.counter.visible and not m.par_label.visible, "screen: swipe and par labels hidden without the numbers option")
+	_check.call(m.tabs.all(func(b: Button) -> bool: return b.icon != null), "screen: level tabs have pennants")
+	m.options_btn.pressed.emit()
+	var panel: WhiteOptionsPanel = null
+	for c in m.get_children():
+		if c is WhiteOptionsPanel:
+			panel = c
+	_check.call(panel != null and panel.numbers_btn.visible and not panel.theme_btn.visible and not panel.motion_btn.visible,
+			"screen: options panel with the numbers row only")
+	if panel != null:
+		panel.numbers_btn.pressed.emit()
+		_check.call(Art.numbers and m.counter.visible and m.par_label.visible, "screen: numbers option shows the labels")
+		panel.close()
+	Art.numbers = false
 	m.queue_free()
 	await node.get_tree().process_frame
