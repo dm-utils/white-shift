@@ -13,6 +13,7 @@ const FACE := 0.333 ## height of the quay's front face in cells
 const DEPTH := 0.06 ## side face of a piece in cells (16.4)
 const SPEED := 16.0 ## cells per second
 const SWIPE_MIN := 24.0 ## px of drag before it counts as a swipe
+const SIMPLE_BELOW := 80.0 ## cell size in screen px under which barges lose their deck cargo (16.15 C)
 
 var board: ShiftBoard
 var state: PackedInt32Array
@@ -51,6 +52,11 @@ func busy() -> bool:
 		if _shown[i] != _target(i):
 			return true
 	return false
+
+
+## Barges without containers and ropes when a cell is small on screen; hull, bow and stern stay.
+static func simple_cargo(cell_px: float) -> bool:
+	return cell_px < SIMPLE_BELOW
 
 
 func _target(i: int) -> Vector2:
@@ -269,11 +275,14 @@ func _draw_piece(i: int, o: Vector2, cell: float, alpha: float) -> void:
 	var kind := board.kinds[i]
 	var length := clampi(board.lens[i], 2, 3)
 	var pos := o + _shown[i] * cell
+	var plain := simple_cargo(cell * get_global_transform_with_canvas().get_scale().x)
 	match kind:
 		ShiftBoard.Kind.HBAR:
-			_draw_tex_depth(Art.tex("piece_barge_h%d" % length), pos, Vector2(length, 1) * cell, false, cell, alpha)
+			var h := "piece_barge_plain%d" if plain else "piece_barge_h%d"
+			_draw_tex_depth(Art.tex(h % length), pos, Vector2(length, 1) * cell, false, cell, alpha)
 		ShiftBoard.Kind.VBAR:
-			_draw_tex_depth(Art.tex("piece_barge_v%d" % length), pos, Vector2(length, 1) * cell, true, cell, alpha)
+			var v := "piece_barge_plain%d" if plain else "piece_barge_v%d"
+			_draw_tex_depth(Art.tex(v % length), pos, Vector2(length, 1) * cell, true, cell, alpha)
 		ShiftBoard.Kind.BLOCK:
 			_draw_tex_depth(Art.tex("piece_raft"), pos, Vector2.ONE * cell, false, cell, alpha)
 		_:
