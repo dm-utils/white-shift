@@ -303,17 +303,18 @@ kept by the kit's day screen.
 ## 9. User interface
 
 Godot 4.7.2, GL Compatibility renderer, portrait 720x1280 design size (stretch `canvas_items`, aspect `expand`).
-All drawing is code (`_draw`), no image assets. Look: abstract and flat; the white stone stands out; the allowed
-movement of every piece is visible on the piece.
+Look since #117: the harbour at dusk (design "Haven", art layer of White Kit design 16, details in 9.1). The board
+is a harbour basin seen from above; the white stone is the only white thing on it; the allowed movement of every
+piece is visible in its shape.
 
 | Element | Presentation |
 |---|---|
-| White stone | White with a soft glow. Leaves through the exit and fades out when solved. |
-| Block | Grey, small cross (moves every way). |
-| Horizontal bar | Blue, two grooves along its length. |
-| Vertical bar | Orange, two grooves along its length. |
-| Pin | Dark disc with a rim. |
-| Exit | Gap in the wall with a short bright mark just outside. |
+| White stone | White sailing boat. Leaves through the exit and fades out when solved. |
+| Block | Raft with a crate, grey planks (moves every way). |
+| Horizontal bar | Cargo barge lying left to right, blue hull; bow and stern show it only sails along its length. |
+| Vertical bar | Cargo barge lying top to bottom, amber hull. |
+| Pin | Mooring posts with a lantern, fixed in the bottom. |
+| Exit | Opening in the stone quay between two lights, with a path of light on the water. |
 
 - Pieces glide to their new cells at one shared speed (16 cells/s), so the player sees what stopped where.
 - Screen, top to bottom: title with mode button (Today/Practice) and language button (NL/EN); subtitle (daily
@@ -348,7 +349,49 @@ Implementation on White Kit (kit design 5.12, kit ADR 0004):
 - Texts: `Strings.TEXT` is registered with `WhiteText`; the counter key is `count` (was `swipes`). `Strings.t`,
   `Strings.lang`, `Strings.clock` and `Strings.share_line` remain as thin wrappers over `WhiteText` and `WhiteFormat`
   because the tests call them. White Shift defines no `count_final` and keeps the default `_play_message`.
-- Look: the colours, sizes and spacing come from `WhiteTheme` and `WhiteUi`; they are the values White Shift had.
+- Look: sizes and spacing come from `WhiteTheme` and `WhiteUi`; colours and button styles from the art layer (9.1).
+
+### 9.1 Art layer: Haven (#117)
+
+Chosen design: `graphics-2026-11-30-ronde2.html`, direction 1 Haven (design notes of the team). Built after White Kit
+design 16 and ADR 0010; one theme, `harbour`.
+
+- Helper `ui/art/`: `art.gd` (`Art`, theme table and palette, textures, depth, button style), `art_settings.gd`
+  (`ArtSettings`, `user://settings.json`), `backdrop.gd` (`ArtBackdrop`). No options panel: White Shift has one
+  theme and shows no counts, so there is nothing to choose and no numbers option.
+- Assets `art/harbour/`: `piece_boat`, `piece_barge_h2`, `piece_barge_h3`, `piece_barge_v2`, `piece_barge_v3`,
+  `piece_raft`, `piece_mooring`, `frame_lamp`, `deco_town`, `deco_lighthouse`, and `icon_candidate` (the design's
+  icon, cleaned; `icon.svg` and the platform icons are replaced in a later change together with the icon tests).
+- Board view: water, waves, the inner wall shadow, the path of light and the stone quay with front face, bollards
+  and the lamps at the opening are code. Pieces are textures drawn with a cast shadow and a side face made from
+  the same texture (16.4). The board margin is 0.8 cell across and 1.1 cell down (was 0.8) for the quay and its
+  face; input and the swipe rules are unchanged.
+- Backdrop: dusk sky with moon and stars; town, lighthouse with its beam, quay and water at the bottom. In portrait
+  a 96-unit spacer below the buttons keeps that strip free; in landscape the decor sits in the side gutters.
+- Deviation from the design: both barges in the design have the same slate hull. Here left/right barges keep a
+  blue hull and up/down barges get an amber one, and the raft has grey planks, so the existing rule text
+  ("Blue: left/right only. Orange: up/down only. Grey and white: every way.") stays true without changing texts.
+  Colour is a second cue next to the shape.
+- Not built in this round: the lantern string as swipe counter and pennants as level tabs (the counter and tabs
+  stay text in theme colours), simpler cargo on small screens, reflections of the town in the water beyond a few
+  light strokes, ambient animation.
+
+Contrast (WCAG 2.2; text 4.5:1, pieces 3:1):
+
+| Pair | Ratio |
+|---|---|
+| text `#F3F6FA` on sky `#14233A` | 14.6 |
+| dim `#8FA3BA` on sky `#14233A` (top of the sky `#24385C`) | 6.1 (4.5) |
+| button text `#F3F6FA` on button `#1C2E48` | 12.6 |
+| accent `#FFB84D` on button `#1C2E48` | 8.0 |
+| boat deck `#F2F5F8` on water `#16415A` | 9.9 |
+| blue barge deck `#7FA0B6` on water | 3.9 |
+| amber barge deck `#E09A45` on water | 4.6 |
+| raft planks `#8A94A2` on water | 3.5 |
+| crate `#CFA063` on water | 4.6 |
+| mooring rope `#E2D4B4` on water | 7.4 |
+
+The design's barge deck `#55768D` (2.3) and raft wood `#7A5A3C` were below 3:1 on the water and are lighter here.
 
 ## 10. Build and deployment
 
