@@ -3,7 +3,6 @@ extends RefCounted
 
 const IosIcons := preload("res://tools/ios_icons.gd")
 const Checks := preload("res://addons/potion/tests/platform_checks.gd")
-const BG := Color("#1B1F26")
 const ICON_DIR := "res://export/ios/icons/"
 
 var _check: Callable
@@ -59,9 +58,7 @@ func _preset_tests(cfg: ConfigFile) -> void:
 	# Godot 4.7.2 writes this key itself; a second one would make the plist ambiguous
 	_check.call(not plist.contains("ITSAppUsesNonExemptEncryption"), "plist does not repeat the Godot-written encryption key")
 	_check.call(cfg.get_value(o, "privacy/tracking_enabled") == false, "tracking off")
-	_check.call(cfg.get_value(o, "storyboard/use_custom_bg_color") == true, "launch screen uses a custom colour")
-	var col: Color = cfg.get_value(o, "storyboard/custom_bg_color")
-	_check.call(_near(col, BG), "launch screen colour is #1B1F26")
+	Checks.boot(_check, Art.THEMES[Art.ids()[0]].colors.boot)
 	var blank_ok := true
 	for key in ["storyboard/custom_image@2x", "storyboard/custom_image@3x"]:
 		var img := Image.load_from_file(str(cfg.get_value(o, key, "")))
@@ -117,6 +114,3 @@ func _fully_clear(img: Image) -> bool:
 				return false
 	return true
 
-
-func _near(a: Color, b: Color) -> bool:
-	return absf(a.r - b.r) <= 1.5 / 255.0 and absf(a.g - b.g) <= 1.5 / 255.0 and absf(a.b - b.b) <= 1.5 / 255.0

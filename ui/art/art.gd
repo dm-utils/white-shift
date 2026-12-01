@@ -5,7 +5,7 @@ extends RefCounted
 
 const THEMES := { # first key is the default
 	"harbour": {"name": {"nl": "Haven", "en": "Harbour"},
-		"colors": {"bg_top": Color("24385C"), "bg_mid": Color("14233A"), "bg_bottom": Color("0B1522"),
+		"colors": {"bg_top": Color("24385C"), "boot": Color("24385C"), "bg_mid": Color("14233A"), "bg_bottom": Color("0B1522"),
 			"board": Color("16415A"), "board_deep": Color("0C2636"), "frame": Color("4C5868"),
 			"frame_line": Color("38424F"), "frame_light": Color("6A7889"), "frame_edge": Color("8795A6"),
 			"frame_face_top": Color("2E3844"), "frame_face_bottom": Color("161D26"),

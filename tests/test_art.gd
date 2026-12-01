@@ -66,7 +66,7 @@ func _theme_tests() -> void:
 		var missing := keys.filter(func(k: String) -> bool: return not Art.THEMES[id].colors.has(k))
 		_check.call(missing.is_empty(), "art: theme %s has every colour key %s" % [id, missing])
 	for k in ["bg_top", "bg_bottom", "board", "frame", "shadow", "side", "gloss", "text", "dim", "accent", "button",
-			"button_pressed", "button_text", "badge", "badge_text"]:
+			"button_pressed", "button_text", "badge", "badge_text", "boot"]:
 		_check.call(k in keys, "art: default theme has colour %s" % k)
 	_check.call(Art.theme_name("harbour") != "" and Art.theme_name("nope") != "", "art: theme names, unknown id falls back")
 
