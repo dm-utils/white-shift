@@ -5,10 +5,11 @@ Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names i
 
 | Term | Meaning |
 |---|---|
+| Art layer | Backdrop, frame, board surface and piece pictures drawn on top of the rules, never changing them (White Kit design 16). White Shift's only theme is `harbour` (Haven). |
 | Attempt (`ShiftAttempt`) | One player's go at one puzzle: current state, undo history, swipe count, time and record. Extends White Kit's `WhiteAttempt` in every-move count mode. |
 | Bar | A horizontal bar or a vertical bar. Moves only along its own axis. |
 | Best route | The stored shortest solution (`path`), shown as an animation after solving. Prototype aid. |
-| Block (`BLOCK`) | A grey 1x1 piece that moves in all four directions. Cannot use the exit. |
+| Block (`BLOCK`) | A 1x1 piece (raft with a crate) that moves in all four directions. Cannot use the exit. |
 | Board (`ShiftBoard`) | Size, exit, pins, pieces and start state of one puzzle, plus the rules (swipe). Implements White Kit's rules interface (`WhiteRules`). |
 | Daily set | The three puzzles (easy, medium, hard) of one Dutch calendar day, the same for everyone. |
 | Dutch calendar day | The date in the Netherlands (CET/CEST); decides which daily set is current. |
@@ -30,6 +31,7 @@ Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names i
 | Practice set | Three puzzles (easy, medium, hard) from `data/practice.json`, not tied to a date and not saved. |
 | Precomputed puzzles | Puzzles generated ahead of time by `tools/build_puzzles.gd` and shipped in `data/`. |
 | Puzzle number | Day count of a daily set; `#1` is 2026-11-17. |
+| Quay | The stone frame around the board (the harbour basin), with the exit as an opening between two lights. |
 | Record | The action string of an attempt: `R` `L` `D` `U` for effective swipes, `z` undo, `r` restart. Save format and future replay format; White Kit's record grammar with move tokens of length 1. |
 | Replay | Rebuilding an attempt by applying its record to the start position (`ShiftAttempt.replay`). |
 | Restart | Back to the start position; clears the undo history; does not lower the count. |

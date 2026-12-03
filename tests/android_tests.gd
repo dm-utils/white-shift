@@ -2,6 +2,7 @@ extends RefCounted
 ## Android export preset, launcher icons and CI test app (White Kit design 16.2 to 16.4).
 
 const AndroidIcons := preload("res://tools/android_icons.gd")
+const Checks := preload("res://addons/potion/tests/platform_checks.gd")
 const NAME := "shift"
 const TITLE := "White Shift"
 # portrait, same as the iOS app
@@ -125,21 +126,7 @@ func _raw_tests() -> void:
 
 
 func _icon_tests() -> void:
-	var main := Image.load_from_file(AndroidIcons.MAIN)
-	_check.call(main != null and main.get_size() == Vector2i(192, 192) and main.detect_alpha() == Image.ALPHA_NONE
-			and _near(main.get_pixel(0, 0), AndroidIcons.BG), "Android 192 icon is an opaque 192 px square with #1B1F26 corners")
-	_check.call(main != null and main.get_data() == AndroidIcons.main_icon().get_data(), "Android 192 icon is up to date with icon.svg")
-	var fg := Image.load_from_file(AndroidIcons.FOREGROUND)
-	_check.call(fg != null and fg.get_size() == Vector2i(432, 432) and fg.detect_alpha() != Image.ALPHA_NONE,
-			"adaptive foreground is 432 px with alpha")
-	_check.call(fg != null and fg.get_data() == AndroidIcons.foreground().get_data(), "adaptive foreground is up to date with icon.svg")
-	if fg != null:
-		_check.call(_clear_outside_safe_circle(fg), "adaptive foreground is clear outside the 264 px safe circle")
-		_check.call(fg.get_pixel(216, 216).a > 0.99, "adaptive foreground has the logo in the centre")
-	var bg := Image.load_from_file(AndroidIcons.BACKGROUND)
-	_check.call(bg != null and bg.get_size() == Vector2i(432, 432) and bg.detect_alpha() == Image.ALPHA_NONE
-			and _near(bg.get_pixel(0, 0), AndroidIcons.BG), "adaptive background is an opaque 432 px #1B1F26 square")
-	_check.call(bg != null and bg.get_data() == AndroidIcons.background().get_data(), "adaptive background is up to date")
+	Checks.icons_android(_check, AndroidIcons)
 
 
 func _ci_tests() -> void:
@@ -157,17 +144,3 @@ func _ci_tests() -> void:
 			"CI builds white-%s-debug.apk into the android-debug artifact" % NAME)
 	_check.call(ci.contains('[ "$got" = "$pkg.debug" ]'), "CI checks the test app package is <app id>.debug")
 	_check.call(ci.contains("cp build/android/*.apk build/web/android.apk"), "CI puts the test app next to the play version")
-
-
-func _clear_outside_safe_circle(img: Image) -> bool:
-	var c := Vector2(img.get_width(), img.get_height()) / 2.0
-	var r := AndroidIcons.SAFE_SIZE / 2.0
-	for y in img.get_height():
-		for x in img.get_width():
-			if Vector2(x + 0.5, y + 0.5).distance_to(c) > r and img.get_pixel(x, y).a > 0.0:
-				return false
-	return true
-
-
-func _near(a: Color, b: Color) -> bool:
-	return absf(a.r - b.r) <= 1.5 / 255.0 and absf(a.g - b.g) <= 1.5 / 255.0 and absf(a.b - b.b) <= 1.5 / 255.0
