@@ -90,6 +90,9 @@ timeout 600 godot --headless --path . res://tests/run_tests.tscn -- --min-checks
   seeded `WhiteRng`.
 - Every shipped puzzle in `data/` is re-checked by the tests (valid board, `path` wins in `par`, solver agrees). The
   tests never regenerate published puzzles.
+- `tools/par_golden.gd -- --compare` re-solves every stored puzzle and compares par, path and the other solver
+  results field by field with `tests/fixtures/par_golden.json`, recorded once with `--write` on the reference
+  solver. Run it after any solver change; never rewrite the fixture to make it pass.
 - The kit's own tests also run in White Shift's CI; they use their own `user://white_kit_test_*` files and never touch
   `user://progress.json`.
 - UI is checked with the debug screenshot mode (`-- --shot=<png> ...`, see README); screenshots are not committed.
